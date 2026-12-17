@@ -1,103 +1,11 @@
-import Image from "next/image";
-
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+'use client';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import {useState} from 'react';
+export default function Home(){
+ const [user,U]=useState<any>(null),[data,D]=useState<any[]>([]),[msg,M]=useState(''),[view,V]=useState('offers');
+ async function api(path:string,method='GET',body?:any,token=user?.token){const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},...(body?{body:JSON.stringify(body)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j;}
+ async function load(v:string,token=user?.token){try{D(await api(v,'GET',undefined,token));V(v);M('');}catch(e:any){M(e.message)}}
+ async function act(path:string,body:any,method='POST'){try{await api(path,method,body);await load(view);M('Opération réussie');}catch(e:any){M(e.message)}}
+ const field=(name:string,type='text')=><input required name={name} type={type} placeholder={name} className="border rounded p-2 block mb-2 w-full"/>;
+ return <main className="max-w-4xl mx-auto p-8 space-y-4"><h1 className="text-3xl font-bold">Stage Platform</h1><p>{msg}</p>{!user?<><form onSubmit={async e=>{e.preventDefault();try{const u=await api('auth/login','POST',Object.fromEntries(new FormData(e.currentTarget)));U(u);await load('offers',u.token)}catch(e:any){M(e.message)}}}>{field('email','email')}{field('password','password')}<button>Connexion</button></form><form onSubmit={async e=>{e.preventDefault();try{await api('auth/register','POST',Object.fromEntries(new FormData(e.currentTarget)));M('Compte créé : connectez-vous')}catch(e:any){M(e.message)}}}>{field('name')}{field('email','email')}{field('password','password')}<select name="role"><option>STUDENT</option><option>COMPANY</option></select> <button>Inscription</button></form></>:<><p>{user.name} · {user.role}</p><button onClick={()=>{U(null);D([])}}>Déconnexion</button><nav className="flex gap-4">{['offers','applications','conventions'].map(v=><button key={v} onClick={()=>load(v)}>{v}</button>)}</nav>{user.role==='COMPANY'&&view==='offers'&&<form onSubmit={e=>{e.preventDefault();act('offers',Object.fromEntries(new FormData(e.currentTarget)))}}>{field('title')}{field('description')}{field('location')}{field('deadline','date')}<button>Publier</button></form>}{data.map(x=><article key={x.id} className="border rounded p-4 space-y-2"><h2 className="font-bold">{x.title} #{x.id}</h2><p>{x.description} {x.location} {x.status}</p>{view==='offers'&&user.role==='STUDENT'&&<button onClick={()=>act('applications',{offerId:x.id})}>Postuler</button>}{view==='applications'&&user.role==='COMPANY'&&x.status==='PENDING'&&['ACCEPTED','REJECTED'].map(s=><button key={s} onClick={()=>act('applications/'+x.id+'/status',{status:s},'PATCH')}>{s} </button>)}{view==='applications'&&user.role==='STUDENT'&&x.status==='ACCEPTED'&&<button onClick={()=>act('conventions',{applicationId:x.id})}>Créer convention</button>}{view==='conventions'&&user.role==='ADMIN'&&['VALIDATED','REJECTED'].map(s=><button key={s} onClick={()=>act('conventions/'+x.id+'/status',{status:s},'PATCH')}>{s} </button>)}</article>)}</>}</main>
 }
