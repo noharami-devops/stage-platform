@@ -1,0 +1,9 @@
+image: noharami/stage-platform
+tag: 1.0.0-dev
+replicas: 1
+nodePort: 30081
+storage: 1Gi
+quota: 4
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 512Mi}
