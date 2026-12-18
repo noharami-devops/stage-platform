@@ -21,3 +21,11 @@ docs
 helm
 monitoring
 README.md
+
+# Infrastructure and sensitive files
+jenkins/
+jenkins_home/
+.k8s-secrets/
+.stage-jenkins/
+kubeconfig*
+*.kubeconfig
