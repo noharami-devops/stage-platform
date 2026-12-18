@@ -1,0 +1,41 @@
+
+services:
+  jenkins:
+    image: stage-jenkins:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: stage-jenkins
+
+    ports:
+      - "127.0.0.1:8085:8080"
+
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx1024m -Djava.net.preferIPv4Stack=true"
+
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+
+    group_add:
+      - "${DOCKER_GID:?DOCKER_GID required}"
+
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    networks:
+      - minikube
+
+    restart: unless-stopped
+
+volumes:
+  jenkins-home:
+    external: true
+    name: stage-jenkins-home
+
+networks:
+  minikube:
+    external: true
+    name: minikube

@@ -54,3 +54,10 @@ kubeconfig
 *.log
 dist/
 target/
+
+# Kubernetes and Jenkins local secrets
+.k8s-secrets/
+.stage-jenkins/
+kubeconfig*
+*.kubeconfig
+jenkins_home/
