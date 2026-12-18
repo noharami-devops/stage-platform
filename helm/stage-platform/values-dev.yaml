@@ -1,0 +1,4 @@
+tag: dev
+replicas: 1
+nodePort: 30081
+quota: 4
