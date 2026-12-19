@@ -1,0 +1,37 @@
+
+services:
+  nagios:
+    image: stage-nagios:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: stage-nagios
+
+    ports:
+      - "127.0.0.1:8088:80"
+
+    environment:
+      NAGIOS_ADMIN_PASSWORD: ${NAGIOS_ADMIN_PASSWORD:?Password required}
+
+    volumes:
+      - nagios-data:/var/lib/nagios4
+      - nagios-logs:/var/log/nagios4
+
+    networks:
+      - minikube
+
+    init: true
+    restart: unless-stopped
+
+volumes:
+  nagios-data:
+    name: stage-nagios-data
+
+  nagios-logs:
+    name: stage-nagios-logs
+
+networks:
+  minikube:
+    external: true
+    name: minikube
