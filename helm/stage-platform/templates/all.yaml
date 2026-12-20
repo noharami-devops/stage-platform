@@ -74,6 +74,8 @@ spec:
         env:
         - {name: DB_HOST, value: db}
         - {name: DB_PORT, value: "3306"}
+        - {name: DB_USER, value: "stage"}
+        - {name: DB_NAME, value: "stage_db"}
         - {name: DB_ALLOW_PUBLIC_KEY_RETRIEVAL, value: "true"}
         resources:
 {{ toYaml .Values.resources | indent 10 }}
