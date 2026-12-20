@@ -3,9 +3,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "StageConnect - Plateforme de stages",
+  title: "StageConnect | Votre avenir commence ici",
   description:
-    "Plateforme de gestion des offres de stage, des candidatures et des conventions.",
+    "StageConnect connecte les étudiants et les entreprises pour simplifier la recherche de stages, les candidatures et les conventions.",
+  applicationName: "StageConnect",
+  keywords: [
+    "StageConnect",
+    "Stages",
+    "Étudiants",
+    "Entreprises",
+    "Recrutement",
+    "Conventions de stage",
+  ],
 };
 
 export default function RootLayout({

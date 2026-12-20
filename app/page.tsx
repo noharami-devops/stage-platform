@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, type FormEvent } from 'react';
+import { GraduationCap, Building2, ShieldCheck, BriefcaseBusiness, FileText, Users, Search, MapPin, Calendar, LogOut, ArrowRight } from 'lucide-react';
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   PENDING: { label: 'En attente', cls: 'bg-amber-100 text-amber-800' },
@@ -43,32 +44,12 @@ const ERRORS: Record<string, string> = {
 };
 
 const input =
-  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600';
+  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600';
 const btn =
-  'inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2';
+  'inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2';
 const btnGhost =
-  'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-600';
+  'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600';
 const btnSm = 'rounded-lg px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2';
-
-// Image de fond intégrée (SVG) : aucun fichier externe, fonctionne hors ligne et dans Kubernetes.
-const SVG =
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'>" +
-  "<defs>" +
-  "<linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#0b1f2e'/><stop offset='.55' stop-color='#0f3d4a'/><stop offset='1' stop-color='#0f766e'/></linearGradient>" +
-  "<radialGradient id='r' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#5eead4' stop-opacity='.35'/><stop offset='1' stop-color='#5eead4' stop-opacity='0'/></radialGradient>" +
-  "<pattern id='p' width='48' height='48' patternUnits='userSpaceOnUse'><path d='M48 0H0V48' fill='none' stroke='#ffffff' stroke-opacity='.05'/></pattern>" +
-  "</defs>" +
-  "<rect width='1600' height='900' fill='url(#g)'/>" +
-  "<rect width='1600' height='900' fill='url(#p)'/>" +
-  "<circle cx='1250' cy='180' r='440' fill='url(#r)'/>" +
-  "<circle cx='180' cy='840' r='360' fill='url(#r)'/>" +
-  "<g fill='none' stroke='#ffffff' stroke-opacity='.09'><circle cx='1250' cy='180' r='150'/><circle cx='1250' cy='180' r='260'/><circle cx='1250' cy='180' r='380'/><circle cx='1250' cy='180' r='510'/></g>" +
-  "</svg>";
-const bgStyle = {
-  backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(SVG)}")`,
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-};
 
 function Field({ label, name, type = 'text', hint, minLength }: any) {
   return (
@@ -98,6 +79,7 @@ export default function Home() {
   const [data, setData] = useState<any[]>([]);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [view, setView] = useState('offers');
+  const [query, setQuery] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
 
   async function api(path: string, method = 'GET', body?: any, token = user?.token) {
@@ -117,6 +99,7 @@ export default function Home() {
     try {
       setData(await api(v, 'GET', undefined, token));
       setView(v);
+      setQuery('');
       setMsg(null);
     } catch (e: any) {
       fail(e);
@@ -169,68 +152,37 @@ export default function Home() {
     setData([]);
     setMsg(null);
     setView('offers');
+    setQuery('');
     setMode('login');
   }
 
+  const filtered = data.filter(x => [x.title, x.location, x.description, STATUS[x.status]?.label, x.id].some(v => String(v ?? '').toLowerCase().includes(query.trim().toLowerCase())));
+  const tabIcons = { offers: BriefcaseBusiness, applications: Users, conventions: FileText };
   return (
-    <div
-      className={user ? 'min-h-screen bg-slate-50 text-slate-900' : 'min-h-screen text-white'}
-      style={user ? undefined : bgStyle}
-    >
-      <header className={user ? 'border-b border-slate-200 bg-white' : 'border-b border-white/10'}>
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <div
-              className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold ${
-                user ? 'bg-teal-700 text-white' : 'bg-white text-teal-800'
-              }`}
-            >
-              SP
-            </div>
-            <span className="text-lg font-semibold tracking-tight">Stage Platform</span>
+            <div className="rounded-xl bg-blue-600 p-2.5 text-white"><GraduationCap size={25}/></div>
+            <span className="text-xl font-bold tracking-tight">Stage<span className="text-blue-600">Connect</span></span>
           </div>
-          {user && (
-            <div className="flex items-center gap-4">
-              <div className="hidden text-right sm:block">
-                <p className="text-sm font-medium">{user.name}</p>
-                <p className="text-xs text-slate-500">{ROLES[user.role]?.label}</p>
-              </div>
-              <button type="button" className={btnGhost} onClick={logout}>
-                Déconnexion
-              </button>
-            </div>
-          )}
+          {user ? <div className="flex items-center gap-3"><div className="text-right"><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-slate-500">{ROLES[user.role]?.label}</p></div><button type="button" className={btnGhost} onClick={logout}><LogOut size={16} className="inline mr-1"/> Déconnexion</button></div> : <a href="#auth" className={btn}>Mon espace <ArrowRight size={16} className="ml-2"/></a>}
         </div>
       </header>
-
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 lg:py-12">
         {!user ? (
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <section>
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                Trouvez le stage qui vous correspond, sans paperasse.
-              </h1>
-              <p className="mt-5 max-w-md text-lg text-slate-200">
-                Les entreprises publient leurs offres, les étudiants postulent, l’administration valide les conventions.
-                Tout se suit au même endroit.
-              </p>
-              <ul className="mt-8 space-y-4">
-                {[
-                  ['Étudiants', 'consultez les offres, postulez et créez votre convention.'],
-                  ['Entreprises', 'publiez vos offres et acceptez les candidatures.'],
-                  ['Administration', 'validez les conventions de stage.'],
-                ].map(([t, d]) => (
-                  <li key={t} className="flex gap-3">
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-teal-300" />
-                    <p className="text-sm text-slate-200">
-                      <span className="font-semibold text-white">{t}</span>, {d}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-2xl">
+          <div className="space-y-10 animate-fade-in">
+            <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+              <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-blue-800 p-8 text-white sm:p-12">
+                <p className="mb-6 inline-block rounded-full border border-blue-400/40 bg-blue-400/10 px-4 py-2 text-xs font-semibold tracking-widest text-blue-200">VOTRE AVENIR COMMENCE ICI</p>
+                <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Trouvez le stage qui <span className="text-teal-300">révèle votre potentiel.</span></h1>
+                <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-200">Étudiants, entreprises et administration : retrouvez vos offres, candidatures et conventions dans un seul espace.</p>
+                <div className="mt-8 flex flex-wrap gap-3"><a href="#auth" onClick={() => {setMode('register'); setMsg(null);}} className="rounded-xl bg-white px-5 py-3 font-semibold text-blue-900">Créer un compte</a><a href="#auth" onClick={() => {setMode('login'); setMsg(null);}} className="rounded-xl border border-white/40 px-5 py-3 font-semibold">Se connecter</a></div>
+              </section>
+              <section id="auth" className="scroll-mt-28 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
+                <p className="text-sm font-semibold text-blue-600">Bienvenue sur StageConnect</p>
+                <h2 className="mt-2 mb-2 text-2xl font-bold">{mode === 'login' ? 'Accédez à votre espace' : 'Créez votre compte'}</h2>
+                <p className="mb-6 text-sm text-slate-500">Votre parcours professionnel, en toute simplicité.</p>
               <div className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm font-medium">
                 {(['login', 'register'] as const).map((m) => (
                   <button
@@ -274,32 +226,19 @@ export default function Home() {
                   <button className={`${btn} w-full`}>Créer mon compte</button>
                 </form>
               )}
-            </section>
+              </section>
+            </div>
+            <section><h2 className="mb-5 text-center text-2xl font-bold">Une plateforme, trois espaces</h2><div className="grid gap-4 md:grid-cols-3">{[{Icon:GraduationCap,role:'STUDENT'},{Icon:Building2,role:'COMPANY'},{Icon:ShieldCheck,role:'ADMIN'}].map(({Icon,role}) => <article key={role} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div className="mb-4 inline-flex rounded-xl bg-blue-50 p-3 text-blue-600"><Icon size={26}/></div><h3 className="font-bold text-lg">{ROLES[role].title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{ROLES[role].text}</p></article>)}</div></section>
           </div>
         ) : (
-          <div className="space-y-6">
-            <section className="rounded-2xl px-8 py-8 text-white shadow-sm" style={bgStyle}>
-              <h1 className="text-2xl font-bold tracking-tight">{ROLES[user.role]?.title}</h1>
-              <p className="mt-1 max-w-xl text-slate-200">{ROLES[user.role]?.text}</p>
-            </section>
-
-            <nav className="flex gap-1 border-b border-slate-200">
-              {TABS.map(([v, l]) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => load(v)}
-                  className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium transition ${
-                    view === v
-                      ? 'border-teal-700 text-teal-700'
-                      : 'border-transparent text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  {l}
-                </button>
-              ))}
-            </nav>
-
+          <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+            <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-28">
+              <p className="mb-4 px-3 text-xs font-bold uppercase tracking-widest text-slate-500">Mon espace</p>
+              <nav className="flex flex-wrap gap-2 lg:flex-col">{TABS.map(([v,l]) => {const Icon = tabIcons[v as keyof typeof tabIcons]; return <button key={v} type="button" onClick={() => load(v)} aria-current={view === v ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${view === v ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-blue-50'}`}><Icon size={19}/>{l}</button>;})}</nav>
+            </aside>
+            <div className="min-w-0 space-y-6 animate-fade-in">
+            <section className="rounded-3xl bg-gradient-to-r from-slate-950 to-blue-800 p-7 text-white sm:p-9"><p className="text-sm text-blue-200">Bienvenue, {user.name}</p><h1 className="mt-2 text-3xl font-bold">{ROLES[user.role]?.title}</h1><p className="mt-3 max-w-xl text-slate-200">{ROLES[user.role]?.text}</p></section>
+            <div className="grid gap-3 sm:grid-cols-3">{[{label:'Éléments chargés',value:data.length},{label:'En attente',value:data.filter(x=>x.status==='PENDING').length},{label:'Acceptés / validés',value:data.filter(x=>['ACCEPTED','VALIDATED'].includes(x.status)).length}].map(k=><div key={k.label} className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">{k.label}</p><p className="mt-2 text-3xl font-bold text-blue-700">{k.value}</p><p className="mt-1 text-xs text-slate-500">Onglet actuel</p></div>)}</div>
             {msg && <Banner {...msg} />}
 
             {user.role === 'COMPANY' && view === 'offers' && (
@@ -324,16 +263,17 @@ export default function Home() {
               {TABS.find((t) => t[0] === view)?.[1]} <span className="font-normal text-slate-400">({data.length})</span>
             </h2>
 
-            {data.length === 0 ? (
+            <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"><Search size={20} className="text-slate-400"/><input aria-label="Rechercher dans cet onglet" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher dans cet onglet..." className="w-full bg-transparent text-sm outline-none"/></label>
+            {filtered.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                Rien à afficher pour le moment.
+                {query ? 'Aucun résultat pour cette recherche.' : 'Rien à afficher pour le moment.'}
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                {data.map((x) => (
+                {filtered.map((x) => (
                   <article
                     key={x.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-3">
@@ -350,7 +290,7 @@ export default function Home() {
                         <>
                           <p className="text-sm text-slate-600">{x.description}</p>
                           <p className="text-xs text-slate-500">
-                            {x.location}, candidatures jusqu’au {String(x.deadline).slice(0, 10)}
+                            <MapPin size={14} className="inline mr-1"/>{x.location} <Calendar size={14} className="inline ml-2 mr-1"/>{String(x.deadline).slice(0, 10)}
                           </p>
                         </>
                       ) : (
@@ -363,7 +303,7 @@ export default function Home() {
                     <div className="mt-4 flex flex-wrap gap-2">
                       {view === 'offers' && user.role === 'STUDENT' && (
                         <button
-                          className={`${btnSm} bg-teal-700 hover:bg-teal-800 focus:ring-teal-600`}
+                          className={`${btnSm} bg-blue-600 hover:bg-blue-700 focus:ring-blue-600`}
                           onClick={() => act('applications', { offerId: x.id })}
                         >
                           Postuler
@@ -387,7 +327,7 @@ export default function Home() {
                       )}
                       {view === 'applications' && user.role === 'STUDENT' && x.status === 'ACCEPTED' && (
                         <button
-                          className={`${btnSm} bg-teal-700 hover:bg-teal-800 focus:ring-teal-600`}
+                          className={`${btnSm} bg-blue-600 hover:bg-blue-700 focus:ring-blue-600`}
                           onClick={() => act('conventions', { applicationId: x.id })}
                         >
                           Créer la convention
@@ -414,11 +354,12 @@ export default function Home() {
                 ))}
               </div>
             )}
+            </div>
           </div>
         )}
       </main>
 
-      <footer className={`py-8 text-center text-xs ${user ? 'text-slate-500' : 'text-slate-300'}`}>Stage Platform, projet DevOps II</footer>
+      <footer className="border-t border-slate-200 py-8 text-center text-sm text-slate-500">StageConnect · Projet DevOps II</footer>
     </div>
   );
 }
