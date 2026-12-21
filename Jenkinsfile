@@ -65,15 +65,27 @@ pipeline {
             }
         }
 
-        stage('Code Quality') {
+               stage('Code Quality') {
             steps {
                 sh 'npm run lint'
             }
         }
 
+        stage('Unit Tests') {
+            steps {
+                sh '''
+                    node --experimental-strip-types --test \
+                        tests/auth.test.mjs \
+                        tests/validation.test.mjs
+                '''
+            }
+        }
+
         stage('Dependency Audit') {
             steps {
-                sh 'npm audit --audit-level=high'
+                retry(3) {
+                    sh 'npm audit --audit-level=high --registry=https://registry.npmjs.org/'
+                }
             }
         }
 
