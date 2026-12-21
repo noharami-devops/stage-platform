@@ -32,13 +32,22 @@ export async function generateToken(user: AuthUser) {
 
 export async function verifyToken(token: string) {
   try {
-    const { payload } = await jwtVerify(
-      token,
-      getSecret(),
-      { algorithms: ["HS256"] }
-    );
+    const { payload } = await jwtVerify(token, getSecret(), {
+      algorithms: ["HS256"],
+      requiredClaims: ["exp", "iat", "id", "email", "role"],
+    });
 
-    return payload as unknown as AuthUser;
+    const { id, email, role } = payload;
+    if (
+      typeof id !== "number" ||
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      typeof email !== "string" ||
+      !email.trim() ||
+      (role !== "STUDENT" && role !== "COMPANY" && role !== "ADMIN")
+    )
+      return null;
+    return { id, email, role } satisfies AuthUser;
   } catch {
     return null;
   }
