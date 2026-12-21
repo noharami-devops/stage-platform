@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
+import { validateOffer } from "@/lib/validation";
 import { getAuthUser } from "@/lib/auth";
 import { RowDataPacket, ResultSetHeader } from "mysql2";
 
@@ -29,7 +30,7 @@ async function checkOwnership(request: Request, id: number) {
 
   const [rows] = await pool.execute<OfferRow[]>(
     "SELECT id, company_id FROM offers WHERE id = ?",
-    [id]
+    [id],
   );
 
   if (rows.length === 0) {
@@ -43,10 +44,7 @@ async function checkOwnership(request: Request, id: number) {
   return { user };
 }
 
-export async function PUT(
-  request: Request,
-  context: Context
-) {
+export async function PUT(request: Request, context: Context) {
   try {
     const { id } = await context.params;
     const offerId = Number(id);
@@ -56,44 +54,15 @@ export async function PUT(
     if (!access.user) {
       return NextResponse.json(
         { error: access.error },
-        { status: access.status }
+        { status: access.status },
       );
     }
 
-    const body = await request.json();
-    const { title, description, location, deadline } = body ?? {};
-
-    if (
-      typeof title !== "string" ||
-      typeof description !== "string" ||
-      typeof location !== "string" ||
-      typeof deadline !== "string" ||
-      !title.trim() ||
-      !description.trim() ||
-      !location.trim() ||
-      title.trim().length > 150 ||
-      location.trim().length > 100 ||
-      Buffer.byteLength(description, "utf8") > 65535
-    ) {
-      return NextResponse.json(
-        { error: "Invalid offer data" },
-        { status: 400 }
-      );
+    const validated = validateOffer(await request.json());
+    if (!validated.value) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
     }
-
-    const date = new Date(deadline);
-
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(deadline) ||
-      Number.isNaN(date.getTime()) ||
-      date.toISOString().slice(0, 10) !== deadline ||
-      deadline < new Date().toISOString().slice(0, 10)
-    ) {
-      return NextResponse.json(
-        { error: "Invalid deadline" },
-        { status: 400 }
-      );
-    }
+    const { title, description, location, deadline } = validated.value;
 
     const [result] = await pool.execute<ResultSetHeader>(
       `UPDATE offers
@@ -106,41 +75,34 @@ export async function PUT(
         location.trim(),
         deadline,
         offerId,
-        access.user.id
-      ]
+        access.user.id,
+      ],
     );
 
     if (result.affectedRows === 0) {
       return NextResponse.json(
         { error: "Offer not found or unchanged" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     return NextResponse.json({
       message: "Offer updated successfully",
-      id: offerId
+      id: offerId,
     });
-
   } catch (error) {
     if (error instanceof SyntaxError) {
-      return NextResponse.json(
-        { error: "Invalid JSON" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-export async function DELETE(
-  request: Request,
-  context: Context
-) {
+export async function DELETE(request: Request, context: Context) {
   try {
     const { id } = await context.params;
     const offerId = Number(id);
@@ -150,40 +112,33 @@ export async function DELETE(
     if (!access.user) {
       return NextResponse.json(
         { error: access.error },
-        { status: access.status }
+        { status: access.status },
       );
     }
 
     const [result] = await pool.execute<ResultSetHeader>(
       "DELETE FROM offers WHERE id = ? AND company_id = ?",
-      [offerId, access.user.id]
+      [offerId, access.user.id],
     );
 
     if (result.affectedRows === 0) {
-      return NextResponse.json(
-        { error: "Offer not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Offer not found" }, { status: 404 });
     }
 
     return NextResponse.json({
-      message: "Offer deleted successfully"
+      message: "Offer deleted successfully",
     });
-
   } catch (error) {
-    if (
-      (error as { code?: string }).code ===
-      "ER_ROW_IS_REFERENCED_2"
-    ) {
+    if ((error as { code?: string }).code === "ER_ROW_IS_REFERENCED_2") {
       return NextResponse.json(
         { error: "Cannot delete an offer with applications" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -6,7 +6,7 @@ import { ResultSetHeader } from "mysql2";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, password, role } = body;
+    const { name, email, password, role } = body ?? {};
 
     if (
       typeof name !== "string" ||
