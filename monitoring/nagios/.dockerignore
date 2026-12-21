@@ -1,0 +1,6 @@
+.env
+.env.*
+*.log
+*.key
+*.pem
+.gitkeep

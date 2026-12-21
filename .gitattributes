@@ -1,0 +1,4 @@
+
+# Linux scripts
+*.sh text eol=lf
+Jenkinsfile text eol=lf
